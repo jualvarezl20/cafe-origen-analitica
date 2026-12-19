@@ -204,3 +204,73 @@ Memoria de las demás funciones:
 El informe de rendimiento está en RENDIMIENTO.md. Ahí está la tabla con la complejidad de cada función, la proyección a 1.000.000 de ventas, los riesgos y el plan para optimizar clientesRecurrentes.
 
 En resumen, todo el motor es O(n) u O(1) menos clientesRecurrentes, que es O(n²). Ese es el mayor riesgo. La idea para mejorarla es guardar los clientes que ya vi en una estructura que me diga en un paso si ya lo vi, en vez de volver a recorrer las ventas.
+
+
+# MiniReto 9
+
+## Método de resolución
+
+Entender: entra la lista de ventas y debe salir la lista de clientes que compraron más de una vez, sin repetirlos. La restricción es que con 100.000 ventas responda en menos de un segundo.
+
+Ejemplos: con la muestra del Día 1 deben salir C01, C02 y C03. Con una lista vacía, una lista vacía. Si nadie repite, una lista vacía.
+
+Fuerza bruta: es la versión que ya tenía, comparar cada venta con todas las demás. Es O(n²).
+
+Optimizar: lo que se repite es preguntar una y otra vez si un cliente aparece de nuevo. Si guardo los clientes que ya vi en un Set, la pregunta "¿ya lo vi?" se responde en O(1).
+
+Implementar:
+- clientesRecurrentesSet: recorro las ventas una vez. Si el cliente ya está en vistos, lo agrego a recurrentes (otro Set, para que no se repita). Después lo agrego a vistos.
+- comprasPorCliente: cuento con un Map cuántas compras tiene cada cliente y al final saco los que tienen más de una.
+
+Probar: en verificar.js las tres versiones dan los mismos clientes con la muestra del Día 1 y con 5.000 ventas generadas. Como el orden puede cambiar, comparo las listas ordenadas.
+
+## Tiempos
+
+| n | Original | Set | Map |
+|---|---|---|---|
+| 1.000 | 5,2 ms | 0,26 ms | 0,21 ms |
+| 10.000 | 471 ms | 1,8 ms | 1,4 ms |
+| 100.000 | 57,969 s (MiniReto 6) | 31,5 ms | 16 ms |
+
+La original crece de forma cuadrática: de 1.000 a 10.000 se demora unas 90 veces más. Las de Set y Map crecen lineal, más o menos 10 veces cada vez que n se multiplica por 10, y con 100.000 ventas quedan muy por debajo de un segundo.
+
+## Tiempo y memoria
+
+Las dos versiones nuevas son O(n) en tiempo, pero gastan O(n) de memoria extra porque guardan los clientes en el Set o en el Map. Antes casi no usaba memoria pero se demoraba muchísimo. Aquí cambio memoria por tiempo, y vale la pena porque la memoria que se gasta es una entrada por cliente.
+
+
+# MiniReto 10
+
+## Combo de regalo
+
+Fuerza bruta (comboRegaloBruto): pruebo todos los pares de productos hasta encontrar dos que sumen el valor. Es O(n²).
+
+Versión optimizada (comboRegalo): para cada producto calculo cuánto falta (valor − precio) y pregunto en un Map si ya vi un producto con ese precio. Si sí, devuelvo los dos. Si no, guardo el precio. Recorre el catálogo una sola vez, O(n).
+
+Traza con 87.000:
+
+| Producto | Precio | Falta | ¿Está en el Map? | Map después |
+|---|---|---|---|---|
+| Origen Nariño 250 g | 26000 | 61000 | No | 26000 |
+| Origen Huila 500 g | 42000 | 45000 | No | 26000, 42000 |
+| Origen Sierra 500 g | 45000 | 42000 | Sí | devuelve Huila 500 g y Sierra 500 g |
+
+Pruebas: 87.000 da Origen Huila 500 g y Origen Sierra 500 g, 61.000 da Origen Nariño 250 g y Taza de cerámica, y 10.000 da null porque no hay combinación. Con el catálogo vacío también da null.
+
+## Producto estrella por ciudad
+
+Uso un Map por ciudad y, dentro, otro Map que cuenta cuántas veces aparece cada producto. No cuento las ventas con cantidad 0. Después busco el más frecuente de cada ciudad.
+
+Regla de desempate: si dos productos tienen el mismo conteo, se queda el que apareció primero en las ventas, porque solo cambio el mejor cuando encuentro uno con más apariciones. Pasa en Cali: Prensa francesa y Origen Sierra 500 g aparecen una vez cada uno y queda Prensa francesa.
+
+Resultado con la muestra: Medellín Origen Huila 500 g, Bogotá Origen Nariño 250 g, Cali Prensa francesa y Pereira Origen Huila 500 g.
+
+## Primer cliente único
+
+Hago dos recorridos. En el primero cuento con un Map las compras de cada cliente. En el segundo recorro las ventas en orden y devuelvo el primer cliente que tenga 1. Con la muestra da C04. Si todos repiten o la lista está vacía devuelve null.
+
+## Complejidad
+
+- comboRegalo: O(n) en tiempo y O(n) en memoria por el Map.
+- productoEstrellaPorCiudad: O(n). Recorro las ventas una vez y luego los conteos, que son pocos.
+- primerClienteUnico: O(n), son dos recorridos seguidos (2n).

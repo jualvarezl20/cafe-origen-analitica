@@ -180,9 +180,100 @@ function totalCiudadUnaPasada(ventas, ciudad){
     return totalciudad
 }
 
+function clientesRecurrentesSet(ventas){
+    const vistos=new Set()
+    const recurrentes=new Set()
+    for (const venta of ventas){
+        if (vistos.has(venta.cliente)){
+            recurrentes.add(venta.cliente)
+        }
+        vistos.add(venta.cliente)
+    }
+    return [...recurrentes]
+}
+
+function comprasPorCliente(ventas){
+    const compras=new Map()
+    for (const venta of ventas){
+        compras.set(venta.cliente,(compras.get(venta.cliente) || 0)+1)
+    }
+    const recurrentes=[]
+    for (const [cliente,veces] of compras){
+        if (veces>1){
+            recurrentes.push(cliente)
+        }
+    }
+    return recurrentes
+}
+
+function comboRegaloBruto(catalogo, valor){
+    for (let i=0;i<catalogo.length;i++){
+        for (let j=i+1;j<catalogo.length;j++){
+            if (catalogo[i].precio+catalogo[j].precio===valor){
+                return [catalogo[i].producto,catalogo[j].producto]
+            }
+        }
+    }
+    return null
+}
+
+function comboRegalo(catalogo, valor){
+    const vistos=new Map()
+    for (const item of catalogo){
+        const falta=valor-item.precio
+        if (vistos.has(falta)){
+            return [vistos.get(falta),item.producto]
+        }
+        vistos.set(item.precio,item.producto)
+    }
+    return null
+}
+
+function productoEstrellaPorCiudad(ventas){
+    const conteo=new Map()
+    for (const venta of ventas){
+        if (venta.cantidad>0){
+            const ciudad=normalizar(venta.ciudad)
+            if (!conteo.has(ciudad)){
+                conteo.set(ciudad,new Map())
+            }
+            const productos=conteo.get(ciudad)
+            productos.set(venta.producto,(productos.get(venta.producto) || 0)+1)
+        }
+    }
+    const estrellas={}
+    for (const [ciudad,productos] of conteo){
+        let mejor=null
+        let veces=0
+        for (const [producto,cantidad] of productos){
+            if (cantidad>veces){
+                mejor=producto
+                veces=cantidad
+            }
+        }
+        estrellas[ciudad]=mejor
+    }
+    return estrellas
+}
+
+function primerClienteUnico(ventas){
+    const compras=new Map()
+    for (const venta of ventas){
+        compras.set(venta.cliente,(compras.get(venta.cliente) || 0)+1)
+    }
+    for (const venta of ventas){
+        if (compras.get(venta.cliente)===1){
+            return venta.cliente
+        }
+    }
+    return null
+}
+
 module.exports={
     valorVenta,totalVendido,unidadesVendidas,ventaMayor,ticketPromedio,ventasPorCiudad,normalizar,
     totalVendidoM,unidadesVendidasM,ventasPorCiudadM,totalPorCiudad,unidadesPorProducto,topProductosPorValor,
     ventasDelDia,totalVendidoContado,ventaMayorContado,ventasPorCiudadContado,primeraVenta,
-    clientesRecurrentes,totalCiudadCadena,totalCiudadUnaPasada
+    clientesRecurrentes,totalCiudadCadena,totalCiudadUnaPasada,
+    clientesRecurrentesSet,comprasPorCliente,
+    comboRegaloBruto,comboRegalo,productoEstrellaPorCiudad,primerClienteUnico
 }

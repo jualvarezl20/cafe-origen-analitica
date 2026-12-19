@@ -22,6 +22,7 @@ Caso borde 2: la venta con id 8 tiene cantidad 0. Su valor es 0, así que no cam
 
 Caso borde 3: varios clientes se repiten (C01 compra 3 veces, C02 y C03 2 veces). No es un error, son clientes que vuelven a comprar, y más adelante eso es justo lo que se analiza en clientes recurrentes.
 
+Otros casos que fui probando en los siguientes retos: arreglo vacío, un día sin ventas, un valor de tarjeta sin combinación posible, k mayor que la cantidad de días y un presupuesto que no alcanza para ningún par. Todos están probados en verificar.js.
 
 
 # MiniReto 2
@@ -319,3 +320,36 @@ Se cruzan los punteros y termina. El mejor par es Filtros de papel x100 y Origen
 - mejorSemana: O(n) en tiempo y O(1) en memoria.
 - mejorSemanaBruta: O(n·k).
 - parMasCercano: los dos punteros son O(n), pero antes hay que ordenar, que es O(n log n), entonces en total queda O(n log n). En memoria es O(n) por la copia ordenada.
+
+
+# MiniReto 12
+
+El reporte final (reporte.js) ya usa las versiones optimizadas y tiene secciones nuevas: clientes recurrentes, producto estrella por ciudad, combo para la tarjeta de $87.000, cliente para el cupón y mejor semana. Se puede correr con la muestra (node src/reporte.js) o con ventas generadas (node src/reporte.js 100000). Con 100.000 ventas tarda unos 130 ms.
+
+Para comparar las versiones hice comparar.js, que responde las mismas preguntas con las funciones viejas y con las nuevas:
+
+| Ventas | v0.1 | v1.0 |
+|---|---|---|
+| 10.000 | 383 ms | 7,6 ms |
+| 100.000 | 1 min 7 s | 77 ms |
+
+Casi todo el tiempo de la v0.1 se va en clientesRecurrentes con los ciclos anidados. Más detalle en RENDIMIENTO.md.
+
+## Resumen de la semana
+
+| MiniReto | Qué hice | Estrategia |
+|---|---|---|
+| 1 | Repositorio, datos y casos borde | Revisar los datos antes de programar |
+| 2 | Indicadores con ciclos y manejo del arreglo vacío | Recorrer y acumular |
+| 3 | Las mismas funciones con map, filter y reduce, agrupaciones y ranking | Objetos como diccionario y sort |
+| 4 | Reporte v0.1 y depuración de dos errores | Normalizar textos y validar antes de dividir |
+| 5 | Generador de datos y conteo de operaciones | Medir y clasificar con Big O |
+| 6 | Medición de clientesRecurrentes | Detectar el O(n²) con tiempos reales |
+| 7 | Cadena de métodos vs una pasada | Comparar tiempo y memoria |
+| 8 | Informe de rendimiento v0.2 | Ordenar riesgos y plan de mejora |
+| 9 | Clientes recurrentes en O(n) | Set y Map en vez de ciclos anidados |
+| 10 | Combo de regalo, producto estrella y cliente único | Complemento y conteo de frecuencias |
+| 11 | Mejor semana y presupuesto | Ventana deslizante y dos punteros |
+| 12 | Reporte v1.0, comparación y documentación | Integrar todo |
+
+Lo que más me sirvió fue empezar por la fuerza bruta y después preguntarme qué estaba recalculando una y otra vez. En casi todos los casos la respuesta fue guardar lo que ya había visto en un Set o en un Map.

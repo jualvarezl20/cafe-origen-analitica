@@ -128,3 +128,79 @@ Error 2: el ticket promedio daba NaN en un día sin ventas.
 - Causa: ventasDelDia devuelve [] y ticketPromedio dividía 0 entre 0.
 - Prueba: ticketPromedio(ventasDelDia(ventas, "2026-09-10")).
 - Corrección: si no hay ventas válidas, ticketPromedio devuelve 0. Además el reporte revisa si el día tiene ventas antes de calcular.
+
+
+# MiniReto 5
+
+## Predicción
+
+totalVendido: n operaciones, una por cada venta.
+ventaMayor: 2n operaciones, porque en cada venta la visito y la comparo.
+ventasPorCiudad: 2n operaciones, por la misma razón.
+primeraVenta: 1 operación, solo lee la primera posición.
+
+## Resultado con medir.js
+
+| n | totalVendido | ventaMayor | ventasPorCiudad | primeraVenta |
+|---|---|---|---|---|
+| 100 | 100 | 200 | 200 | 1 |
+| 1.000 | 1.000 | 2.000 | 2.000 | 1 |
+| 10.000 | 10.000 | 20.000 | 20.000 | 1 |
+| 100.000 | 100.000 | 200.000 | 200.000 | 1 |
+
+La predicción coincidió. Cuando n se multiplica por 10, las operaciones también se multiplican por 10, menos en primeraVenta que siempre es 1.
+
+## Big O
+
+- totalVendido: O(n), un solo ciclo.
+- ventaMayor: 2n, pero se quitan las constantes y queda O(n).
+- ventasPorCiudad y totalPorCiudad: O(n), un solo recorrido. Guardar en el objeto es O(1).
+- primeraVenta: O(1), no depende de cuántas ventas haya.
+
+
+# MiniReto 6
+
+Tiempos de clientesRecurrentes:
+
+| n | Tiempo | Comparado con el anterior |
+|---|---|---|
+| 1.000 | 4,5 ms | — |
+| 2.000 | 17,071 ms | 3,8 veces |
+| 4.000 | 62,436 ms | 3,7 veces |
+| 8.000 | 295,699 ms | 4,7 veces |
+| 16.000 | 1,034 s | 3,5 veces |
+
+Cada vez que duplico n el tiempo se multiplica más o menos por 4, que es lo que pasa en una función O(n²). Tiene sentido porque hay dos ciclos anidados: con 5 ventas se hacen 4 + 3 + 2 + 1 = 10 comparaciones, y en general son n(n − 1)/2.
+
+Para predecir usé la primera medición: Tiempo(n) = (n/1000)² × 4,5 ms.
+- Tiempo(100.000) = 45 s. En consola dio 57,969 s.
+- Tiempo(1.000.000) = 4.500 s, unos 75 minutos.
+
+El includes también pesa, porque cada vez que dos clientes coinciden vuelve a recorrer la lista de recurrentes para ver si ya estaba. Por eso con muchos datos tarda más de lo que da la cuenta.
+
+Conclusión para la gerente: el reporte de clientes recurrentes compara cada venta con todas las demás, entonces cuando el historial se duplica el trabajo se multiplica por cuatro. Con pocos miles de ventas responde rápido, pero con 100.000 tarda casi un minuto y con un millón pasaría de una hora. El problema es la forma del algoritmo, no el computador.
+
+
+# MiniReto 7
+
+Comparé dos formas de sacar el total de una ciudad:
+- totalCiudadCadena: map, filter y reduce. Hace 3 recorridos y crea 2 arreglos intermedios.
+- totalCiudadUnaPasada: un solo for...of que normaliza, compara y suma. No crea arreglos.
+
+Con 10.000 ventas generadas las dos dan el mismo valor en las cuatro ciudades.
+
+Las dos son O(n) en tiempo, porque los recorridos de la cadena van uno después del otro y se suman (3n), y las constantes se quitan. La diferencia está en la memoria: la cadena es O(n) porque copia las ventas en el map, y la de una pasada es O(1).
+
+Me quedo con totalCiudadUnaPasada para el motor. Gasta menos memoria y sigue siendo fácil de leer.
+
+Memoria de las demás funciones:
+- O(1): valorVenta, totalVendido, unidadesVendidas, ventaMayor, ticketPromedio, ventasPorCiudad, totalCiudadUnaPasada y las versiones contadas.
+- O(n): totalVendidoM, unidadesVendidasM, ventasPorCiudadM, totalCiudadCadena, ventasDelDia, clientesRecurrentes y generarVentas, porque crean arreglos que crecen con los datos.
+- Depende de cuántas ciudades o productos haya: totalPorCiudad, unidadesPorProducto y topProductosPorValor.
+
+
+# MiniReto 8
+
+El informe de rendimiento está en RENDIMIENTO.md. Ahí está la tabla con la complejidad de cada función, la proyección a 1.000.000 de ventas, los riesgos y el plan para optimizar clientesRecurrentes.
+
+En resumen, todo el motor es O(n) u O(1) menos clientesRecurrentes, que es O(n²). Ese es el mayor riesgo. La idea para mejorarla es guardar los clientes que ya vi en una estructura que me diga en un paso si ya lo vi, en vez de volver a recorrer las ventas.

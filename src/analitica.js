@@ -269,11 +269,66 @@ function primerClienteUnico(ventas){
     return null
 }
 
+function mejorSemanaBruta(dias, k){
+    if (dias.length<k){
+        return null
+    }
+    let mejor=null
+    for (let i=0;i<=dias.length-k;i++){
+        let suma=0
+        for (let j=i;j<i+k;j++){
+            suma+=dias[j]
+        }
+        if (mejor===null || suma>mejor.total){
+            mejor={total:suma,diaInicio:i+1}
+        }
+    }
+    return mejor
+}
+
+function mejorSemana(dias, k){
+    if (dias.length<k){
+        return null
+    }
+    let suma=0
+    for (let i=0;i<k;i++){
+        suma+=dias[i]
+    }
+    let mejor={total:suma,diaInicio:1}
+    for (let i=k;i<dias.length;i++){
+        suma=suma+dias[i]-dias[i-k]
+        if (suma>mejor.total){
+            mejor={total:suma,diaInicio:i-k+2}
+        }
+    }
+    return mejor
+}
+
+function parMasCercano(catalogo, presupuesto){
+    const ordenados=[...catalogo].sort((a,b)=>a.precio-b.precio)
+    let izq=0
+    let der=ordenados.length-1
+    let mejor=null
+    while (izq<der){
+        const suma=ordenados[izq].precio+ordenados[der].precio
+        if (suma<=presupuesto){
+            if (mejor===null || suma>mejor.total){
+                mejor={productos:[ordenados[izq].producto,ordenados[der].producto],total:suma}
+            }
+            izq++
+        } else {
+            der--
+        }
+    }
+    return mejor
+}
+
 module.exports={
     valorVenta,totalVendido,unidadesVendidas,ventaMayor,ticketPromedio,ventasPorCiudad,normalizar,
     totalVendidoM,unidadesVendidasM,ventasPorCiudadM,totalPorCiudad,unidadesPorProducto,topProductosPorValor,
     ventasDelDia,totalVendidoContado,ventaMayorContado,ventasPorCiudadContado,primeraVenta,
     clientesRecurrentes,totalCiudadCadena,totalCiudadUnaPasada,
     clientesRecurrentesSet,comprasPorCliente,
-    comboRegaloBruto,comboRegalo,productoEstrellaPorCiudad,primerClienteUnico
+    comboRegaloBruto,comboRegalo,productoEstrellaPorCiudad,primerClienteUnico,
+    mejorSemanaBruta,mejorSemana,parMasCercano
 }

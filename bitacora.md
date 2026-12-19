@@ -274,3 +274,48 @@ Hago dos recorridos. En el primero cuento con un Map las compras de cada cliente
 - comboRegalo: O(n) en tiempo y O(n) en memoria por el Map.
 - productoEstrellaPorCiudad: O(n). Recorro las ventas una vez y luego los conteos, que son pocos.
 - primerClienteUnico: O(n), son dos recorridos seguidos (2n).
+
+
+# MiniReto 11
+
+## Mejor semana
+
+Fuerza bruta (mejorSemanaBruta): para cada día de inicio sumo los k días desde cero. Es O(n·k).
+
+Ventana deslizante (mejorSemana): sumo la primera semana y después, en cada paso, sumo el día que entra y resto el que sale. Es O(n).
+
+Primeras tres posiciones de la ventana (k = 7, en miles):
+
+| Ventana | Días | Cálculo | Total |
+|---|---|---|---|
+| 1 | 1 al 7 | 320 + 410 + 280 + 390 + 510 + 620 + 700 | 3230 |
+| 2 | 2 al 8 | 3230 − 320 + 300 | 3210 |
+| 3 | 3 al 9 | 3210 − 410 + 290 | 3090 |
+
+La mejor semana de septiembre empieza el día 24 y suma 3.670 (3.670.000 pesos). Las dos versiones dan lo mismo con septiembre y con 100.000 días generados. Con 100.000 días y k = 7 la fuerza bruta tardó 1,98 ms y la ventana 1,36 ms. La diferencia es poca porque k es pequeño; si k fuera más grande, la fuerza bruta se demoraría mucho más.
+
+Caso borde: si k es mayor que la cantidad de días, devuelve null.
+
+## Presupuesto exacto
+
+parMasCercano ordena los precios de menor a mayor y pone un puntero al inicio y otro al final. Si la suma no pasa el presupuesto, la guardo si es la mejor hasta ahora y muevo el izquierdo para buscar una suma más grande. Si se pasa, muevo el derecho para bajarla.
+
+Traza con 100.000 (precios en miles: 18, 26, 35, 42, 45, 79, 95, 120):
+
+| izq | der | Suma | ¿Pasa el presupuesto? | Qué hago | Mejor |
+|---|---|---|---|---|---|
+| 18 | 120 | 138 | Sí | muevo der | — |
+| 18 | 95 | 113 | Sí | muevo der | — |
+| 18 | 79 | 97 | No | guardo y muevo izq | 97 |
+| 26 | 79 | 105 | Sí | muevo der | 97 |
+| 26 | 45 | 71 | No | muevo izq | 97 |
+| 35 | 45 | 80 | No | muevo izq | 97 |
+| 42 | 45 | 87 | No | muevo izq | 97 |
+
+Se cruzan los punteros y termina. El mejor par es Filtros de papel x100 y Origen Huila 1 kg por 97.000. Con 140.000 da Origen Sierra 500 g y Prensa francesa por 140.000 justos, y con 40.000 da null porque ni los dos más baratos (18.000 + 26.000) alcanzan.
+
+## Complejidad
+
+- mejorSemana: O(n) en tiempo y O(1) en memoria.
+- mejorSemanaBruta: O(n·k).
+- parMasCercano: los dos punteros son O(n), pero antes hay que ordenar, que es O(n log n), entonces en total queda O(n log n). En memoria es O(n) por la copia ordenada.
